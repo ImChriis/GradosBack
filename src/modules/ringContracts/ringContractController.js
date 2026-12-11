@@ -1,5 +1,6 @@
 const db = require('../../config/db');
 const audit = require('../audit/auditService');
+const { rechazarSiRepetida } = require('../banks/referenciaUnica');
 
 // =================================================================
 //  CONTRATOS DE ANILLOS (ringContracts)
@@ -864,6 +865,8 @@ exports.createDeposito = async (req, res) => {
     }
 
     try {
+        if (await rechazarSiRepetida(res, TxBanco, NuDeposito)) return;
+
         const contratoAntes = await audit.antesDe('SELECT * FROM contratos WHERE NoContrato = ? AND nucedula = ?', [nocontrato, nucedula]);
 
         // 1. Depósito
@@ -937,6 +940,14 @@ exports.payContract = async (req, res) => {
     const montoPagado = parseMonto(monto);
     if (montoPagado <= 0) {
         return res.status(400).json({ status: 'error', message: 'El monto debe ser mayor a cero' });
+    }
+
+    // Antes de abrir la transacción: si la referencia está repetida no se crea ni el recibo
+    try {
+        if (await rechazarSiRepetida(res, TxBanco, NuDeposito)) return;
+    } catch (error) {
+        console.error('Error al validar la referencia bancaria:', error);
+        return res.status(500).json({ status: 'error', message: 'Error al validar la referencia bancaria' });
     }
 
     const connection = await db.getConnection();

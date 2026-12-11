@@ -3,6 +3,7 @@ const path = require('path');
 const nodemailer = require('nodemailer');
 const db = require('../../config/db');
 const audit = require('../audit/auditService');
+const { rechazarSiRepetida } = require('../banks/referenciaUnica');
 
 const getFechaHoraVenezuela = () => {
     const ahora = new Date();
@@ -815,6 +816,8 @@ exports.createDeposito = async (req, res) => {
     const { NoContrato, NuCedula, NoRecibo, Fecha, TipoOperacion, TxBanco, NuDeposito, MnDeposito, CodUser, CodSucursal } = req.body;
 
     try {
+        if (await rechazarSiRepetida(res, TxBanco, NuDeposito)) return;
+
         // Datos anteriores del contrato para la auditoría del MnInicial
         const contratoAntes = await audit.antesDe('SELECT * FROM deactosgrados WHERE NoContrato = ?', [NoContrato]);
 

@@ -1,5 +1,21 @@
 const db = require('../../config/db');
 const audit = require('../audit/auditService');
+const { referenciaRepetida, mensajeRepetida } = require('./referenciaUnica');
+
+// GET /banks/referencia?TxBanco=BANESCO&NuDeposito=10
+// El front lo usa al agregar un abono, antes de guardar el recibo.
+exports.checkReferencia = async (req, res) => {
+    const { TxBanco, NuDeposito } = req.query;
+    try {
+        const previo = await referenciaRepetida(TxBanco, NuDeposito);
+        res.json(previo
+            ? { repetida: true, message: mensajeRepetida(TxBanco, NuDeposito, previo) }
+            : { repetida: false });
+    } catch (error) {
+        console.error('Error al validar la referencia bancaria:', error);
+        res.status(500).json({ status: 'error', message: 'Error al validar la referencia bancaria' });
+    }
+};
 
 exports.getBanks = async (req, res) => {
     try{

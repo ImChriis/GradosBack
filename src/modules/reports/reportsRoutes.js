@@ -27,5 +27,6 @@ router.get('/recibos/:NoRecibo', reportsController.reciboPorNumero);
 router.get('/graduatesByActPdf/:usuarioReporte', reportsController.graduatesByActPdf);
 router.get('/graduatesByActExcel/:usuarioReporte', reportsController.graduatesByActExcel);
 router.post('/contractData', reportsController.contractData);
+router.post('/contractForm', require('./contractFormPdf').contractForm);
 
 module.exports = router;
