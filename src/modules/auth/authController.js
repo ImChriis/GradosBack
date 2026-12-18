@@ -1,4 +1,3 @@
-const nodemon = require('nodemon');
 const db = require('../../config/db');
 
 exports.login = async (req, res) => {
