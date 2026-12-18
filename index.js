@@ -22,6 +22,9 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 
+// Ping del cron (cron-job.org) para que Koyeb no duerma la instancia; no toca la BD
+app.get('/health', (req, res) => res.send('ok'));
+
 app.use('/auth', authRoutes);
 app.use('/clients', clientsRoutes);
 app.use('/specialities', specialitiesRoutes);
